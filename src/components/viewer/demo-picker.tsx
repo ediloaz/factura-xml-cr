@@ -17,15 +17,18 @@ export function DemoPicker({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="demo-picker flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <label htmlFor="demo-example" className="font-medium">
+    <div className="demo-picker flex w-full flex-col gap-1.5 sm:ml-auto sm:w-auto sm:flex-row sm:items-center sm:gap-2.5">
+      <label
+        htmlFor="demo-example"
+        className="text-sm font-medium text-ink-muted"
+      >
         Ejemplo ficticio
       </label>
       <select
         id="demo-example"
         value={exampleId}
         onChange={(event) => onChange(event.currentTarget.value)}
-        className="min-h-11 w-full min-w-0 rounded-md border border-line-strong bg-paper px-3 text-ink sm:w-auto"
+        className="min-h-11 w-full min-w-0 rounded-md border border-line-strong bg-paper px-3 text-ink sm:w-auto sm:pointer-fine:min-h-9 sm:pointer-fine:text-sm"
       >
         {OPTIONS.map((option) => (
           <option key={option.id} value={option.id}>

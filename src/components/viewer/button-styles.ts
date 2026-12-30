@@ -6,3 +6,7 @@ export const BUTTON_STYLES = {
   secondary: `${BASE} border border-line-strong bg-paper text-ink hover:bg-sunken`,
   quiet: `${BASE} text-accent hover:bg-accent-soft`,
 } as const;
+
+/** The viewer's toolbar: 44 px targets on touch screens, a compact row with a mouse on a wide screen. */
+export const TOOLBAR_BUTTON =
+  "sm:pointer-fine:min-h-9 sm:pointer-fine:px-3 sm:pointer-fine:text-sm";

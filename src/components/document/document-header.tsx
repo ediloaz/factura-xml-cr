@@ -1,10 +1,17 @@
 import { SCHEMA_VERSION, type ParsedDocument } from "@/domain";
-import { formatDateTime } from "@/format";
+import type { ReactNode } from "react";
 import { CopyButton } from "./copy-button";
-import { Digits, NOT_IN_XML } from "./parts";
+import {
+  CONSECUTIVE_GROUPS,
+  DateTime,
+  Digits,
+  KEY_GROUPS,
+  NOT_IN_XML,
+} from "./parts";
 
 interface Identifiers {
-  readonly kind: string;
+  /** Only for the messages: a voucher's type is already its title and code. */
+  readonly kind?: string;
   readonly keyLabel: string;
   readonly consecutiveLabel?: string;
   readonly consecutive?: string;
@@ -30,7 +37,6 @@ function identifiersOf(document: ParsedDocument): Identifiers {
       };
     default:
       return {
-        kind: `Comprobante electrónico ${document.type.code}`,
         keyLabel: "Clave",
         consecutiveLabel: "Consecutivo",
         consecutive: document.consecutive,
@@ -41,11 +47,35 @@ function identifiersOf(document: ParsedDocument): Identifiers {
 }
 
 const BADGE =
-  "inline-flex items-center rounded-sm border px-2 py-0.5 text-sm font-medium";
+  "inline-flex items-center rounded-sm border px-1.5 py-px text-sm leading-5 font-medium";
+
+function Meta({
+  label,
+  children,
+  wide = false,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <div
+      className={
+        wide
+          ? "col-span-full"
+          : "col-span-full grid grid-cols-subgrid items-baseline"
+      }
+    >
+      <dt className="text-xs text-ink-muted">{label}</dt>
+      <dd className={wide ? "mt-1" : "min-w-0"}>{children}</dd>
+    </div>
+  );
+}
 
 /**
  * The mandatory header and the first thing of every view: the official name in large text, its
- * two-digit code when it has one, "XML 4.4", its own description, then type, key and consecutive.
+ * two-digit code when it has one, "XML 4.4" and its own description; beside it on a wide sheet (below
+ * on a narrow one), the consecutive, the date with its own offset and the key with its copy button.
  * It never falls back to a generic "Factura electrónica" title.
  */
 export function DocumentHeader({
@@ -61,16 +91,16 @@ export function DocumentHeader({
   const code = type.family === "voucher" ? type.code : undefined;
   const ids = identifiersOf(document);
   return (
-    <header className="doc-header">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <header className="doc-header grid gap-x-10 gap-y-6 border-b border-line pb-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+      <div className="min-w-0">
         <h2
           id={headingId}
           tabIndex={-1}
-          className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance outline-none sm:text-4xl"
+          className="text-[1.75rem] leading-[1.15] font-semibold tracking-tight text-balance outline-none @lg:text-[2.125rem]"
         >
           {type.name}
         </h2>
-        <p className="flex flex-wrap gap-2">
+        <p className="mt-3 flex flex-wrap gap-1.5">
           {code && (
             <span className={`${BADGE} border-ink font-mono`}>
               <span className="sr-only">Código </span>
@@ -88,48 +118,36 @@ export function DocumentHeader({
             </span>
           )}
         </p>
+        <p className="mt-3 max-w-xl text-ink-muted @lg:text-[1.0625rem]">
+          {type.description}
+        </p>
       </div>
-      <p className="mt-2 max-w-3xl text-lg text-ink-muted">
-        {type.description}
-      </p>
-      <dl className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">
-        <div>
-          <dt className="text-sm text-ink-muted">Tipo</dt>
-          <dd className="mt-0.5">{ids.kind}</dd>
-        </div>
-        {ids.dateLabel && (
-          <div>
-            <dt className="text-sm text-ink-muted">{ids.dateLabel}</dt>
-            <dd className="mt-0.5 tabular-nums">
-              {ids.date ? formatDateTime(ids.date) : NOT_IN_XML}
-            </dd>
-          </div>
-        )}
-        <div className="sm:col-span-2">
-          <dt className="text-sm text-ink-muted">{ids.keyLabel}</dt>
-          <dd className="mt-0.5">
-            {key ? (
-              <>
-                <Digits>{key}</Digits>
-                <CopyButton value={key} />
-              </>
+      <dl className="doc-meta grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2.5 self-start text-[0.9375rem] @3xl:border-l @3xl:border-line @3xl:pl-6">
+        {ids.kind && <Meta label="Tipo">{ids.kind}</Meta>}
+        {ids.consecutiveLabel && (
+          <Meta label={ids.consecutiveLabel}>
+            {ids.consecutive ? (
+              <Digits groups={CONSECUTIVE_GROUPS}>{ids.consecutive}</Digits>
             ) : (
               NOT_IN_XML
             )}
-          </dd>
-        </div>
-        {ids.consecutiveLabel && (
-          <div className="sm:col-span-2">
-            <dt className="text-sm text-ink-muted">{ids.consecutiveLabel}</dt>
-            <dd className="mt-0.5">
-              {ids.consecutive ? (
-                <Digits>{ids.consecutive}</Digits>
-              ) : (
-                NOT_IN_XML
-              )}
-            </dd>
-          </div>
+          </Meta>
         )}
+        {ids.dateLabel && (
+          <Meta label={ids.dateLabel}>
+            {ids.date ? <DateTime value={ids.date} /> : NOT_IN_XML}
+          </Meta>
+        )}
+        <Meta label={ids.keyLabel} wide>
+          {key ? (
+            <>
+              <Digits groups={KEY_GROUPS}>{key}</Digits>
+              <CopyButton value={key} />
+            </>
+          ) : (
+            NOT_IN_XML
+          )}
+        </Meta>
       </dl>
     </header>
   );

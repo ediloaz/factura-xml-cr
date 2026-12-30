@@ -2,8 +2,9 @@ import { Info } from "lucide-react";
 import type { Amount, HaciendaMessage, ReceiverMessage } from "@/domain";
 import { formatIdentification } from "@/format";
 import type { ReactNode } from "react";
-import { AmountRow, Field, Fields, Money, NOT_IN_XML, Section } from "./parts";
-import { codeText, identificationText } from "./values";
+import { AmountRow, Fact, Facts, Money, NOT_IN_XML, Section } from "./parts";
+import { codeText } from "./values";
+import { PartyBlock } from "./party-block";
 
 function ResultHighlight({
   label,
@@ -15,9 +16,9 @@ function ResultHighlight({
   code?: string;
 }) {
   return (
-    <dl className="doc-amount mt-6 rounded-md bg-sunken px-4 py-4 sm:px-5">
+    <dl className="doc-amount border-b border-line py-5">
       <dt className="text-sm font-medium text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+      <dd className="mt-0.5 text-[1.625rem] leading-tight font-semibold tracking-tight @lg:text-[2rem]">
         {children}
       </dd>
       {code && (
@@ -38,8 +39,14 @@ function ReportedAmounts({
   const present = rows.filter(([, amount]) => amount !== undefined);
   if (present.length === 0) return null;
   return (
-    <Section title="Montos informados">
-      <dl className="divide-y divide-line">
+    <Section
+      title="Montos informados"
+      className="doc-summary @xl:ml-auto @xl:max-w-[26rem]"
+      aside={
+        <p className="text-sm text-ink-muted">Sin moneda indicada en el XML</p>
+      }
+    >
+      <dl className="border-t border-line-strong/70 pt-1.5">
         {present.map(
           ([label, amount]) =>
             amount && (
@@ -55,7 +62,7 @@ function ReportedAmounts({
 
 function ArticlesHint() {
   return (
-    <p className="mt-7 flex items-start gap-2 rounded-md border border-line p-4 text-sm">
+    <p className="mt-8 flex items-start gap-2 text-sm text-ink-muted">
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
       <span>
         Este mensaje no trae los productos ni los servicios. Para verlos, abrí
@@ -75,23 +82,35 @@ function ReceiverMessageView({ document }: { document: ReceiverMessage }) {
         {document.result?.label ?? NOT_IN_XML}
       </ResultHighlight>
       <Section title="Detalle de la confirmación">
-        <Fields>
-          <Field label="Motivo o detalle" wide>
+        <Facts className="@2xl:grid-cols-4">
+          <Fact label="Motivo o detalle" wide>
             {document.detail && (
               <span className="whitespace-pre-line">{document.detail}</span>
             )}
-          </Field>
-          <Field label="Identificación del emisor del comprobante">
-            {document.issuerId && formatIdentification(document.issuerId)}
-          </Field>
-          <Field label="Identificación de quien confirma">
-            {document.receiverId && formatIdentification(document.receiverId)}
-          </Field>
-          <Field label="Actividad económica">{document.activityCode}</Field>
-          <Field label="Condición del impuesto">
+          </Fact>
+          <Fact label="Identificación del emisor del comprobante">
+            {document.issuerId && (
+              <span className="tabular-nums">
+                {formatIdentification(document.issuerId)}
+              </span>
+            )}
+          </Fact>
+          <Fact label="Identificación de quien confirma">
+            {document.receiverId && (
+              <span className="tabular-nums">
+                {formatIdentification(document.receiverId)}
+              </span>
+            )}
+          </Fact>
+          <Fact label="Actividad económica">
+            {document.activityCode && (
+              <span className="tabular-nums">{document.activityCode}</span>
+            )}
+          </Fact>
+          <Fact label="Condición del impuesto">
             {codeText(document.taxCondition)}
-          </Field>
-        </Fields>
+          </Fact>
+        </Facts>
       </Section>
       <ReportedAmounts
         rows={[
@@ -129,17 +148,11 @@ function HaciendaMessageView({ document }: { document: HaciendaMessage }) {
         </Section>
       )}
       {(issuer || receiver) && (
-        <Section title="Emisor y receptor del comprobante">
-          <Fields>
-            <Field label="Emisor">{issuer?.name}</Field>
-            <Field label="Identificación del emisor">
-              {identificationText(issuer?.identification)}
-            </Field>
-            <Field label="Receptor">{receiver?.name}</Field>
-            <Field label="Identificación del receptor">
-              {identificationText(receiver?.identification)}
-            </Field>
-          </Fields>
+        <Section title="Emisor y receptor del comprobante" hideTitle>
+          <div className="grid gap-x-10 gap-y-6 @xl:grid-cols-2">
+            {issuer && <PartyBlock title="Emisor" party={issuer} />}
+            {receiver && <PartyBlock title="Receptor" party={receiver} />}
+          </div>
         </Section>
       )}
       <ReportedAmounts

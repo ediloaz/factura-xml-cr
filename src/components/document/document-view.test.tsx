@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { DOCUMENT_TYPES, readXmlText, SCHEMA_VERSION } from "@/domain";
+import { FACTURA_CRC } from "@/fixtures/facturas";
 import { DEMO_EXAMPLES } from "@/fixtures/index";
 import { LECTURA_PARCIAL, MONTOS_INVALIDOS } from "@/fixtures/invalidos";
 import { NOTA_CREDITO } from "@/fixtures/notas";
@@ -100,6 +101,35 @@ describe("the reading notes", () => {
         "Esta herramienta es independiente del Ministerio de Hacienda.",
       ),
     ).toBeDefined();
+  });
+});
+
+describe("the voucher layout", () => {
+  test("spaces the key into its parts while its text keeps the 50 digits together", () => {
+    const result = readXmlText(FACTURA_CRC);
+    if (!result.ok || !result.document.key) throw new Error("No key");
+    const { container } = renderXml(FACTURA_CRC);
+
+    const key = within(container.querySelector("header") as HTMLElement)
+      .getByText(result.document.key.slice(0, 3))
+      .closest(".font-mono");
+    expect(key?.textContent).toBe(result.document.key);
+    expect(key?.querySelectorAll("span")).toHaveLength(6);
+  });
+
+  test("gathers the terms of the operation in one strip", () => {
+    renderXml(FACTURA_CRC);
+    const strip = screen.getByRole("region", { name: "Datos de la operación" });
+
+    for (const label of [
+      "Condición de venta",
+      "Medio de pago",
+      "Moneda",
+      "Actividad económica del emisor",
+    ]) {
+      expect(within(strip).getByText(label)).toBeDefined();
+    }
+    expect(strip.textContent).toContain("CRC");
   });
 });
 

@@ -123,11 +123,6 @@ html[data-demo-boot] .viewer {
     background: #fff !important;
   }
 
-  /* Backgrounds are off by default on paper, so the highlighted amount keeps a frame instead. */
-  .doc-amount {
-    border: 1px solid var(--color-line-strong);
-  }
-
   .print-hidden {
     display: none !important;
   }
@@ -152,11 +147,30 @@ html[data-demo-boot] .viewer {
     break-before: avoid;
   }
 
+  /* Paper has less room than a screen: the parts of the sheet sit closer together. */
+  .doc-sheet .doc-section {
+    margin-top: 1rem;
+  }
+
+  .doc-sheet .doc-header {
+    padding-bottom: 1rem;
+  }
+
+  .doc-sheet .doc-amount {
+    padding-block: 0.75rem;
+  }
+
+  .doc-sheet .doc-notices {
+    margin-top: 1.25rem;
+  }
+
+  /* The totals are read as one block, so they move to the next page whole, never the total alone. */
   .lines-table tr,
   .doc-section dl > div,
   .doc-section li,
   .doc-header,
   .doc-amount,
+  .doc-summary,
   .doc-warnings,
   .doc-notices {
     break-inside: avoid;

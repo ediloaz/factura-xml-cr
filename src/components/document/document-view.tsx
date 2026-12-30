@@ -19,7 +19,7 @@ export function DocumentView({
   return (
     <article
       aria-labelledby={headingId}
-      className="doc-sheet @container min-w-0 rounded-lg border border-line bg-paper px-4 py-6 shadow-sheet sm:px-8 sm:py-8"
+      className="doc-sheet @container min-w-0 rounded-md border border-line bg-paper px-5 py-7 shadow-sheet sm:px-10 sm:py-10"
     >
       <DocumentHeader
         document={document}

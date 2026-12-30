@@ -7,17 +7,17 @@ export function Warnings({ warnings }: { warnings: readonly Warning[] }) {
   return (
     <section
       aria-label="Advertencias de la lectura"
-      className="doc-warnings mt-6 rounded-md border border-warn-edge bg-warn-soft p-4 text-warn-ink"
+      className="doc-warnings mt-6 flex gap-3 rounded-sm border border-warn-edge bg-warn-soft px-4 py-3 text-warn-ink"
     >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />
-        Revisá antes de usar este documento
-      </h3>
-      <ul className="mt-2 list-disc space-y-1 pl-6">
-        {warnings.map((warning, index) => (
-          <li key={`${warning.code}-${index}`}>{warning.message}</li>
-        ))}
-      </ul>
+      <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      <div className="min-w-0">
+        <h3 className="font-semibold">Revisá antes de usar este documento</h3>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[0.9375rem]">
+          {warnings.map((warning, index) => (
+            <li key={`${warning.code}-${index}`}>{warning.message}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -25,7 +25,7 @@ export function Warnings({ warnings }: { warnings: readonly Warning[] }) {
 /** The fixed notices, on screen and in print. */
 export function Notices({ sample }: { sample: boolean }) {
   return (
-    <footer className="doc-notices mt-8 space-y-1 border-t border-line pt-4 text-sm text-ink-muted">
+    <footer className="doc-notices mt-10 space-y-1 border-t border-line pt-4 text-[0.8125rem] leading-relaxed text-ink-muted">
       <p>
         Vista informativa generada a partir del XML. No verifica la firma
         digital ni la aceptación de Hacienda y no sustituye el archivo original.

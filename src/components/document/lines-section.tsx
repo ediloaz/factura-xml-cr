@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Amount, Line, VoucherDocument } from "@/domain";
 import { formatDecimal, formatQuantity } from "@/format";
 import { Digits, Section } from "./parts";
-import { codeText, percentText } from "./values";
+import { codeText, keepPercent, percentText } from "./values";
 
 // Line amounts go without a symbol: the caption states the currency once for the whole table.
 function Decimal({ amount }: { amount?: Amount }) {
@@ -93,10 +93,12 @@ function LineTaxes({ line }: { line: Line }) {
             {[
               tax.code?.label ?? tax.codeOther,
               tax.rate && percentText(tax.rate),
-              tax.ivaRate && !tax.rate ? tax.ivaRate.label : undefined,
+              tax.ivaRate && !tax.rate
+                ? keepPercent(tax.ivaRate.label)
+                : undefined,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join("\u00a0· ")}
           </span>
           {tax.exportAmount && (
             <span className="block text-xs text-ink-muted">
@@ -122,8 +124,8 @@ function LineTaxes({ line }: { line: Line }) {
   );
 }
 
-const TH = "px-2 py-2 font-medium first:pl-0 last:pr-0";
-const TD = "px-2 py-3 first:pl-0 last:pr-0";
+const TH = "px-2 pt-1 pb-2 font-medium first:pl-0 last:pr-0";
+const TD = "px-2 py-2.5 first:pl-0 last:pr-0";
 
 function LinesTable({
   lines,
@@ -133,10 +135,10 @@ function LinesTable({
   caption: string;
 }) {
   return (
-    <table className="lines-table mt-3 hidden w-full border-collapse text-sm @4xl:table">
+    <table className="lines-table hidden w-full border-collapse text-sm @[52rem]:table">
       <caption className="sr-only">Líneas del detalle. {caption}</caption>
       <thead>
-        <tr className="border-b border-line-strong text-left align-bottom text-ink-muted">
+        <tr className="border-y border-line-strong/70 text-left align-bottom text-xs leading-tight text-ink-muted">
           <th scope="col" className={TH}>
             #
           </th>
@@ -168,7 +170,10 @@ function LinesTable({
       </thead>
       <tbody>
         {lines.map((line, index) => (
-          <tr key={index} className="border-b border-line align-top">
+          <tr
+            key={index}
+            className="border-b border-line align-top last:border-line-strong/70"
+          >
             <td className={`${TD} text-ink-muted tabular-nums`}>
               {line.number ?? index + 1}
             </td>
@@ -221,22 +226,37 @@ function ListField({
   );
 }
 
+// The quantity and unit price under the detail of a collapsed row ("2 Unid × 5 000,00").
+function unitLine(line: Line): string | undefined {
+  const quantity = quantityText(line);
+  if (!line.unitPrice) return quantity;
+  const price = formatDecimal(line.unitPrice);
+  return quantity ? `${quantity} × ${price}` : price;
+}
+
 function LinesList({ lines }: { lines: readonly Line[] }) {
   return (
-    <ol className="lines-list mt-3 divide-y divide-line border-y border-line @4xl:hidden">
+    <ol className="lines-list divide-y divide-line border-y border-line-strong/70 @[52rem]:hidden">
       {lines.map((line, index) => (
         <li key={index}>
           <details className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-start gap-2 py-3 [&::-webkit-details-marker]:hidden">
               <ChevronRight
                 aria-hidden="true"
-                className="mt-0.5 size-5 shrink-0 text-accent transition-transform group-open:rotate-90"
+                className="mt-0.5 size-5 shrink-0 text-accent group-open:rotate-90 motion-safe:transition-transform"
               />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <span className="text-ink-muted tabular-nums">
-                  {line.number ?? index + 1}.{" "}
+                <span className="block">
+                  <span className="text-ink-muted tabular-nums">
+                    {line.number ?? index + 1}.{" "}
+                  </span>
+                  {line.detail ?? "Sin detalle"}
                 </span>
-                {line.detail ?? "Sin detalle"}
+                {unitLine(line) && (
+                  <span className="mt-0.5 block text-sm text-ink-muted tabular-nums">
+                    {unitLine(line)}
+                  </span>
+                )}
               </span>
               <span className="shrink-0 font-semibold">
                 <Decimal amount={line.lineTotal} />
@@ -287,7 +307,7 @@ export function LinesSection({ document }: { document: VoucherDocument }) {
     : "Montos sin moneda indicada en el XML.";
   return (
     <Section title="Detalle">
-      <p className="text-sm text-ink-muted">
+      <p className="-mt-1 mb-3 text-sm text-ink-muted">
         {lines.length === 1 ? "1 línea" : `${lines.length} líneas`}. {caption}
       </p>
       <LinesTable lines={lines} caption={caption} />

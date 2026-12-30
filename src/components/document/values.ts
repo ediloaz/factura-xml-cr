@@ -56,5 +56,10 @@ export function percentText(rate: string): string {
   const value = DECIMAL.test(rate)
     ? formatQuantity({ raw: rate, value: "ok" })
     : rate;
-  return `${value} %`;
+  return keepPercent(`${value} %`);
+}
+
+/** A no-break space keeps a percent sign with its number in a narrow column ("Tarifa general 13 %"). */
+export function keepPercent(text: string): string {
+  return text.replace(/ %/g, "\u00a0%");
 }

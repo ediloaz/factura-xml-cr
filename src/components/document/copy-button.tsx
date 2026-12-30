@@ -24,14 +24,15 @@ export function CopyButton({ value }: { value: string }) {
 
   const Icon = status === "copied" ? Check : Copy;
   return (
-    <span className="print-hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span className="print-hidden mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-paper px-3 text-sm font-medium text-ink hover:bg-sunken sm:min-h-9"
+        aria-label="Copiar clave"
+        className="-ml-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-sm px-1.5 text-sm font-medium text-accent hover:bg-accent-soft"
       >
-        <Icon aria-hidden="true" className="size-4" />
-        Copiar clave
+        <Icon aria-hidden="true" className="size-3.5" />
+        Copiar
       </button>
       <span role="status" className="text-sm text-ink-muted">
         {MESSAGES[status]}

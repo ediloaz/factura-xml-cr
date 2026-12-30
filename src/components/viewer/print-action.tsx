@@ -1,5 +1,5 @@
 import { Printer } from "lucide-react";
-import { BUTTON_STYLES } from "./button-styles";
+import { BUTTON_STYLES, TOOLBAR_BUTTON } from "./button-styles";
 
 export const PRINT_HELP_ID = "ayuda-pdf";
 
@@ -10,9 +10,9 @@ export function PrintButton() {
       type="button"
       onClick={() => window.print()}
       aria-describedby={PRINT_HELP_ID}
-      className={BUTTON_STYLES.primary}
+      className={`${BUTTON_STYLES.primary} ${TOOLBAR_BUTTON}`}
     >
-      <Printer aria-hidden="true" className="size-5" />
+      <Printer aria-hidden="true" className="size-4.5" />
       Imprimir o guardar PDF
     </button>
   );

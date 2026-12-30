@@ -10,7 +10,7 @@ import {
 } from "react";
 import { DocumentView } from "@/components/document/document-view";
 import type { ReadResult } from "@/domain";
-import { BUTTON_STYLES } from "./button-styles";
+import { BUTTON_STYLES, TOOLBAR_BUTTON } from "./button-styles";
 import { DEMO_BOOT_ATTRIBUTE } from "./demo-boot";
 import { DemoPicker } from "./demo-picker";
 import { FileList } from "./file-list";
@@ -159,23 +159,25 @@ export function Viewer() {
         />
       ) : (
         <>
-          <div className="viewer-toolbar mb-5 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
+          <div
+            className={`viewer-toolbar mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line pb-4 ${showList ? "" : "max-w-[62rem]"}`}
+          >
+            <div className="flex flex-wrap items-center gap-2">
               {printable && <PrintButton />}
               <button
                 type="button"
                 onClick={pickFiles}
-                className={BUTTON_STYLES.secondary}
+                className={`${BUTTON_STYLES.secondary} ${TOOLBAR_BUTTON}`}
               >
-                <FolderOpen aria-hidden="true" className="size-5" />
+                <FolderOpen aria-hidden="true" className="size-4.5" />
                 Abrir otro XML
               </button>
               <button
                 type="button"
                 onClick={clearAll}
-                className={BUTTON_STYLES.quiet}
+                className={`${BUTTON_STYLES.quiet} ${TOOLBAR_BUTTON}`}
               >
-                <X aria-hidden="true" className="size-5" />
+                <X aria-hidden="true" className="size-4.5" />
                 Limpiar todo
               </button>
             </div>
@@ -186,21 +188,21 @@ export function Viewer() {
               />
             )}
             {printable && (
-              <div className="sm:basis-full">
+              <div className="basis-full">
                 <PrintHelp />
               </div>
             )}
           </div>
           {dragging && (
-            <p className="mb-4 rounded-md border-2 border-dashed border-accent bg-accent-soft p-4 text-center font-medium text-on-accent-soft">
+            <p className="mb-4 max-w-[62rem] rounded-md border-2 border-accent bg-accent-soft p-4 text-center font-medium text-on-accent-soft">
               Soltá los archivos para abrirlos.
             </p>
           )}
           <div
             className={
               showList
-                ? "grid gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:items-start"
-                : undefined
+                ? "grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start"
+                : "max-w-[62rem]"
             }
           >
             {state.mode === "files" && showList && (
