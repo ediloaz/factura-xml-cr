@@ -29,7 +29,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
+    // The demo boot script marks <html> before hydration; only that element's attributes may differ.
     <html
+      suppressHydrationWarning
       lang="es-CR"
       className={`${plexSans.variable} ${plexSansExtended.variable} ${plexMono.variable}`}
     >
