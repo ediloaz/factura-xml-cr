@@ -11,6 +11,7 @@ import {
 import { DocumentView } from "@/components/document/document-view";
 import type { ReadResult } from "@/domain";
 import { BUTTON_STYLES } from "./button-styles";
+import { DEMO_BOOT_ATTRIBUTE } from "./demo-boot";
 import { DemoPicker } from "./demo-picker";
 import { FileList } from "./file-list";
 import { OpenPanel } from "./open-panel";
@@ -74,6 +75,13 @@ export function Viewer() {
     if (!focusLost) return;
     if (state.mode === "empty") openButtonRef.current?.focus();
     else resultRef.current?.focus();
+  }, [state.mode]);
+
+  // The room kept for a booting demo link is released once something replaces the open panel.
+  useEffect(() => {
+    if (state.mode !== "empty") {
+      document.documentElement.removeAttribute(DEMO_BOOT_ATTRIBUTE);
+    }
   }, [state.mode]);
 
   function pickFiles() {

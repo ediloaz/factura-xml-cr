@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import { FAQS } from "@/components/home/faq";
 import { HomeContent } from "@/components/home/home-content";
+import { DemoBoot } from "@/components/viewer/demo-boot";
 import { Viewer } from "@/components/viewer/viewer";
 import { JsonLd } from "@/seo/json-ld";
 import { pageMetadata } from "@/seo/page-metadata";
@@ -39,6 +40,7 @@ export default function Home() {
           </span>
         </p>
       </section>
+      <DemoBoot />
       <Viewer />
       <HomeContent />
     </div>

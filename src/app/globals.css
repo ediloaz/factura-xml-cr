@@ -82,6 +82,11 @@
   }
 }
 
+/* While a link to the demo boots, the viewer keeps a screen of room for the example. */
+html[data-demo-boot] .viewer {
+  min-height: 100svh;
+}
+
 /*
  * Print: the paper size comes from the dialog (Letter or A4), so `@page` only sets margins. When a
  * document is open, only its sheet is printed: everything else in the page (navigation, intro,
