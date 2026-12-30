@@ -65,23 +65,23 @@ export function Viewer() {
   const previousMode = useRef(state.mode);
   const [dragging, setDragging] = useState(false);
 
-  // When the control that had the focus disappears, the focus follows to what replaced it.
+  // When the control that had the focus disappears, the focus follows to what replaced it. A demo
+  // link that just booted had no such control: its room is released and the page stays at the top,
+  // since moving the focus would scroll it in the same frame the example appears.
   useEffect(() => {
     const before = previousMode.current;
     previousMode.current = state.mode;
     if (before === state.mode) return;
+    const root = document.documentElement;
+    if (state.mode !== "empty" && root.hasAttribute(DEMO_BOOT_ATTRIBUTE)) {
+      root.removeAttribute(DEMO_BOOT_ATTRIBUTE);
+      return;
+    }
     const focusLost =
       !document.activeElement || document.activeElement === document.body;
     if (!focusLost) return;
     if (state.mode === "empty") openButtonRef.current?.focus();
     else resultRef.current?.focus();
-  }, [state.mode]);
-
-  // The room kept for a booting demo link is released once something replaces the open panel.
-  useEffect(() => {
-    if (state.mode !== "empty") {
-      document.documentElement.removeAttribute(DEMO_BOOT_ATTRIBUTE);
-    }
   }, [state.mode]);
 
   function pickFiles() {

@@ -73,15 +73,25 @@ test("the demo appears without pushing the page below it", async ({ page }) => {
   // The phone Lighthouse emulates.
   await page.setViewportSize({ width: 412, height: 823 });
   await page.addInitScript(() => {
-    const store = globalThis as unknown as { layoutShift: number };
-    store.layoutShift = 0;
+    const store = globalThis as unknown as { layoutShifts: unknown[] };
+    store.layoutShifts = [];
     new PerformanceObserver((entries) => {
       for (const entry of entries.getEntries()) {
         const shift = entry as PerformanceEntry & {
           value: number;
           hadRecentInput: boolean;
+          sources: { node?: Node }[];
         };
-        if (!shift.hadRecentInput) store.layoutShift += shift.value;
+        if (shift.hadRecentInput) continue;
+        store.layoutShifts.push({
+          at: shift.startTime,
+          value: shift.value,
+          nodes: shift.sources.map((source) =>
+            source.node instanceof Element
+              ? `${source.node.tagName}.${String(source.node.className).slice(0, 30)}`
+              : String(source.node?.nodeName),
+          ),
+        });
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
@@ -93,10 +103,18 @@ test("the demo appears without pushing the page below it", async ({ page }) => {
   await open(page, "/#demo");
   await expect(page.locator("html")).not.toHaveAttribute("data-demo-boot");
   await page.waitForTimeout(300);
-  const shift = await page.evaluate(
-    () => (globalThis as unknown as { layoutShift: number }).layoutShift,
+  const shifts = await page.evaluate(
+    () =>
+      (
+        globalThis as unknown as {
+          layoutShifts: { at: number; value: number; nodes: string[] }[];
+        }
+      ).layoutShifts,
   );
-  expect(shift).toBeLessThan(0.05);
+  const total = shifts.reduce((sum, shift) => sum + shift.value, 0);
+  expect(total, JSON.stringify(shifts)).toBeLessThan(0.05);
+  // Nothing had the focus on arrival, so the page stays at the top with its title in view.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 for (const path of PAGES) {
