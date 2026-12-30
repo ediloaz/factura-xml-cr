@@ -164,8 +164,9 @@ pnpm exec playwright install chromium   # once, for the end-to-end tests
 GitHub Actions runs lint, type check, unit tests and build in one job and the end-to-end suite in another, on every push and
 pull request.
 
-Lighthouse (mobile, local production build, three runs per page, December 2026): 100 in performance, accessibility,
-best practices and SEO on `/`, `/#demo`, the PDF guide and the privacy page.
+Lighthouse (mobile, three runs per page, December 2026), on `/`, `/#demo`, the PDF guide and the privacy page: on the
+live site, 99–100 in performance and 100 in accessibility, best practices and SEO; on a local production build, 100 in
+all four.
 
 ## Stack
 
