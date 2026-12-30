@@ -36,7 +36,9 @@ And the two messages, each with its own compact view and no product table:
 - `MensajeHacienda` — _Respuesta de Hacienda_: the state written in the XML, its detail and the key.
 
 Every view starts with the official name, "XML 4.4" and, for vouchers, the two-digit code, followed by the type's
-description, key and consecutive. The consecutive's document type is checked against the root, and the key against the consecutive: a mismatch
+description, key and consecutive. The rest reads like a printed voucher, the same on screen and on paper: the highlighted
+amount, the parties side by side, one strip with the terms of the operation (sale condition, payment, currency, activity),
+the line table and the totals aligned to the right. The consecutive's document type is checked against the root, and the key against the consecutive: a mismatch
 is shown (and printed) as a warning, without changing the type or correcting any data. Missing sections are reported as a
 partial reading; a document is never treated as invalid for lacking a field that belongs to another type.
 
@@ -152,7 +154,7 @@ pnpm exec playwright install chromium   # once, for the end-to-end tests
 
 ## Tests
 
-- **Unit and component** (193): the nine formats, prefixes and default namespaces, signatures, every rejection, consistency
+- **Unit and component** (195): the nine formats, prefixes and default namespaces, signatures, every rejection, consistency
   and partial-reading warnings, amounts and formatting, the catalogs, the views and the SEO helpers.
 - **End-to-end** (48, Chromium): privacy (offline, request inspection, reload), the nine formats opened as files, switching
   inside a selection, clearing and choosing the same file again, DTDs and markup that never run, no horizontal scroll at
@@ -162,8 +164,8 @@ pnpm exec playwright install chromium   # once, for the end-to-end tests
 GitHub Actions runs lint, type check, unit tests and build in one job and the end-to-end suite in another, on every push and
 pull request.
 
-Lighthouse (mobile, local production build, three runs per page, December 2026): 99–100 in performance and 100 in
-accessibility, best practices and SEO on `/`, `/#demo`, the PDF guide and the privacy page.
+Lighthouse (mobile, local production build, three runs per page, December 2026): 100 in performance, accessibility,
+best practices and SEO on `/`, `/#demo`, the PDF guide and the privacy page.
 
 ## Stack
 
