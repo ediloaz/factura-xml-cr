@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { FACTURA_CRC } from "@/fixtures/facturas";
 import { MAL_FORMADO } from "@/fixtures/invalidos";
 import { MENSAJE_RECEPTOR_ACEPTACION } from "@/fixtures/mensajes";
@@ -20,6 +20,7 @@ function documentHeading() {
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
+  vi.restoreAllMocks();
 });
 
 describe("a selection of several files", () => {
@@ -168,5 +169,39 @@ describe("the demo", () => {
     expect(
       await screen.findByRole("button", { name: "Abrir XML" }),
     ).toBeDefined();
+  });
+});
+
+describe("printing", () => {
+  test("is offered only while the active file is a document", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    render(<Viewer />);
+    expect(
+      screen.queryByRole("button", { name: "Imprimir o guardar PDF" }),
+    ).toBeNull();
+
+    fireEvent.change(fileInput(), {
+      target: {
+        files: [
+          xmlFile("factura.xml", FACTURA_CRC),
+          xmlFile("roto.xml", MAL_FORMADO),
+        ],
+      },
+    });
+    const button = await screen.findByRole("button", {
+      name: "Imprimir o guardar PDF",
+    });
+    expect(button.getAttribute("aria-describedby")).toBeTruthy();
+    expect(screen.getByText("Cómo guardarlo como PDF")).toBeDefined();
+    fireEvent.click(button);
+    expect(print).toHaveBeenCalledTimes(1);
+
+    const list = screen.getByRole("navigation", { name: "Archivos abiertos" });
+    fireEvent.click(within(list).getByRole("button", { name: /roto\.xml/ }));
+    await screen.findByRole("alert");
+    expect(
+      screen.queryByRole("button", { name: "Imprimir o guardar PDF" }),
+    ).toBeNull();
+    expect(screen.queryByText("Cómo guardarlo como PDF")).toBeNull();
   });
 });

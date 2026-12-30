@@ -6,20 +6,9 @@ import { DEMO_EXAMPLES } from "../src/fixtures/index";
 import { MAL_FORMADO, PDF_BYTES } from "../src/fixtures/invalidos";
 import { MENSAJE_RECEPTOR_ACEPTACION } from "../src/fixtures/mensajes";
 import { NOTA_CREDITO } from "../src/fixtures/notas";
+import { documentHeading, fileInput, xmlFile } from "./helpers";
 
 const VIEWPORT_WIDTHS = [360, 390, 768, 1024, 1440];
-
-function xmlFile(name: string, content: string) {
-  return { name, mimeType: "text/xml", buffer: Buffer.from(content, "utf8") };
-}
-
-function fileInput(page: Page) {
-  return page.locator('input[type="file"]');
-}
-
-function documentHeading(page: Page) {
-  return page.getByRole("heading", { level: 2 }).first();
-}
 
 // Next.js keeps its own empty route announcer with the alert role, so the viewer's is scoped.
 function viewerAlert(page: Page) {

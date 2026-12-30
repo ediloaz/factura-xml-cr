@@ -14,6 +14,7 @@ import { BUTTON_STYLES } from "./button-styles";
 import { DemoPicker } from "./demo-picker";
 import { FileList } from "./file-list";
 import { OpenPanel } from "./open-panel";
+import { PrintButton, PrintHelp } from "./print-action";
 import { ReadErrorAlert } from "./read-error-alert";
 import { DEMO_HASH, useViewer } from "./use-viewer";
 
@@ -120,6 +121,8 @@ export function Viewer() {
       ? state.entries.find((entry) => entry.id === state.activeId)
       : undefined;
   const showList = state.mode === "files" && state.entries.length > 1;
+  // Printing and its help only exist while there is a document to print.
+  const printable = state.mode !== "empty" && state.result?.ok === true;
 
   return (
     <section
@@ -150,6 +153,7 @@ export function Viewer() {
         <>
           <div className="viewer-toolbar mb-5 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
+              {printable && <PrintButton />}
               <button
                 type="button"
                 onClick={pickFiles}
@@ -172,6 +176,11 @@ export function Viewer() {
                 exampleId={state.exampleId}
                 onChange={(id) => void openExample(id)}
               />
+            )}
+            {printable && (
+              <div className="sm:basis-full">
+                <PrintHelp />
+              </div>
             )}
           </div>
           {dragging && (

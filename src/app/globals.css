@@ -81,3 +81,86 @@
     }
   }
 }
+
+/*
+ * Print: the paper size comes from the dialog (Letter or A4), so `@page` only sets margins. When a
+ * document is open, only its sheet is printed: everything else in the page (navigation, intro,
+ * viewer controls, file list and any later content) is dropped by default instead of one by one.
+ */
+@page {
+  margin: 14mm 12mm;
+}
+
+@media print {
+  html {
+    background: #fff;
+    font-size: 12px;
+  }
+
+  html:has(.doc-sheet) body :not(.doc-sheet, .doc-sheet *, :has(.doc-sheet)) {
+    display: none !important;
+  }
+
+  /* The sheet's ancestors lose their layout so the sheet takes the full width of the page. */
+  html:has(.doc-sheet) body :has(.doc-sheet) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+  }
+
+  .doc-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* Backgrounds are off by default on paper, so the highlighted amount keeps a frame instead. */
+  .doc-amount {
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* The table carries every field of every line, so the expandable rows would only duplicate it. */
+  .doc-sheet .lines-table {
+    display: table !important;
+    font-size: 0.875rem;
+  }
+
+  .doc-sheet .lines-list {
+    display: none !important;
+  }
+
+  /* The header repeats on every page and never stays alone at the foot of one. */
+  .lines-table thead {
+    display: table-header-group;
+    break-after: avoid;
+  }
+
+  .lines-table tbody tr:first-child {
+    break-before: avoid;
+  }
+
+  .lines-table tr,
+  .doc-section dl > div,
+  .doc-section li,
+  .doc-header,
+  .doc-amount,
+  .doc-warnings,
+  .doc-notices {
+    break-inside: avoid;
+  }
+
+  /* Titles, and the line count above the table, stay with what follows them. */
+  .doc-section h3,
+  .doc-section h4,
+  .doc-section p:has(+ .lines-table) {
+    break-after: avoid;
+  }
+}

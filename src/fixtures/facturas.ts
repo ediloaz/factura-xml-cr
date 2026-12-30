@@ -383,3 +383,101 @@ export const FACTURA_MINIMA = `${XML_DECLARATION}
     <TotalComprobante>1130</TotalComprobante>
   </ResumenFactura>
 </FacturaElectronica>`;
+
+const FACTURA_EXTENSA_CONSECUTIVE = consecutive("01", 5);
+export const FACTURA_EXTENSA_LINE_COUNT = 64;
+
+// Whole colones that are multiples of ₡100, so 13 % VAT stays exact without decimal arithmetic.
+function extensiveLine(number: number) {
+  const quantity = (number % 5) + 1;
+  const unitPrice = 100 * (10 + number);
+  const total = quantity * unitPrice;
+  const tax = (total * 13) / 100;
+  const detail =
+    number % 9 === 0
+      ? `Paquete ficticio de carpetas, sobres manila y etiquetas adhesivas para archivo, lote ${number}`
+      : `Artículo de papelería ficticio ${number}`;
+  return { number, quantity, unitPrice, total, tax, detail };
+}
+
+const EXTENSIVE_LINES = Array.from(
+  { length: FACTURA_EXTENSA_LINE_COUNT },
+  (_, index) => extensiveLine(index + 1),
+);
+
+function decimal(value: number): string {
+  return `${value}.00000`;
+}
+
+/** The detail text of every line of the long invoice, in order. */
+export const FACTURA_EXTENSA_DETAILS = EXTENSIVE_LINES.map(
+  (line) => line.detail,
+);
+
+const EXTENSIVE_SALE = EXTENSIVE_LINES.reduce(
+  (sum, line) => sum + line.total,
+  0,
+);
+const EXTENSIVE_TAX = EXTENSIVE_LINES.reduce((sum, line) => sum + line.tax, 0);
+
+/** An invoice with 64 lines, long enough to span several printed pages. */
+export const FACTURA_EXTENSA = `${XML_DECLARATION}
+<FacturaElectronica xmlns="${FACTURA_NAMESPACE}">
+  <Clave>${key(FACTURA_EXTENSA_CONSECUTIVE)}</Clave>
+  <ProveedorSistemas>${ISSUER_ID}</ProveedorSistemas>
+  <CodigoActividadEmisor>692000</CodigoActividadEmisor>
+  <NumeroConsecutivo>${FACTURA_EXTENSA_CONSECUTIVE}</NumeroConsecutivo>
+  <FechaEmision>${ISSUED_AT}</FechaEmision>
+  ${ISSUER_XML}
+  ${RECEIVER_XML}
+  <CondicionVenta>01</CondicionVenta>
+  <DetalleServicio>${EXTENSIVE_LINES.map(
+    (line) => `
+    <LineaDetalle>
+      <NumeroLinea>${line.number}</NumeroLinea>
+      <CodigoCABYS>4321000000100</CodigoCABYS>
+      <CodigoComercial>
+        <Tipo>01</Tipo>
+        <Codigo>PAP-${String(line.number).padStart(3, "0")}</Codigo>
+      </CodigoComercial>
+      <Cantidad>${line.quantity}.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>${line.detail}</Detalle>
+      <PrecioUnitario>${decimal(line.unitPrice)}</PrecioUnitario>
+      <MontoTotal>${decimal(line.total)}</MontoTotal>
+      <SubTotal>${decimal(line.total)}</SubTotal>
+      <BaseImponible>${decimal(line.total)}</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>${decimal(line.tax)}</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>${decimal(line.tax)}</ImpuestoNeto>
+      <MontoTotalLinea>${decimal(line.total + line.tax)}</MontoTotalLinea>
+    </LineaDetalle>`,
+  ).join("")}
+  </DetalleServicio>
+  <ResumenFactura>
+    <CodigoTipoMoneda>
+      <CodigoMoneda>CRC</CodigoMoneda>
+      <TipoCambio>1.00000</TipoCambio>
+    </CodigoTipoMoneda>
+    <TotalMercanciasGravadas>${decimal(EXTENSIVE_SALE)}</TotalMercanciasGravadas>
+    <TotalGravado>${decimal(EXTENSIVE_SALE)}</TotalGravado>
+    <TotalVenta>${decimal(EXTENSIVE_SALE)}</TotalVenta>
+    <TotalVentaNeta>${decimal(EXTENSIVE_SALE)}</TotalVentaNeta>
+    <TotalDesgloseImpuesto>
+      <Codigo>01</Codigo>
+      <CodigoTarifaIVA>08</CodigoTarifaIVA>
+      <TotalMontoImpuesto>${decimal(EXTENSIVE_TAX)}</TotalMontoImpuesto>
+    </TotalDesgloseImpuesto>
+    <TotalImpuesto>${decimal(EXTENSIVE_TAX)}</TotalImpuesto>
+    <MedioPago>
+      <TipoMedioPago>04</TipoMedioPago>
+      <TotalMedioPago>${decimal(EXTENSIVE_SALE + EXTENSIVE_TAX)}</TotalMedioPago>
+    </MedioPago>
+    <TotalComprobante>${decimal(EXTENSIVE_SALE + EXTENSIVE_TAX)}</TotalComprobante>
+  </ResumenFactura>
+</FacturaElectronica>`;

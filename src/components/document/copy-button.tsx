@@ -24,7 +24,7 @@ export function CopyButton({ value }: { value: string }) {
 
   const Icon = status === "copied" ? Check : Copy;
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span className="print-hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       <button
         type="button"
         onClick={copy}
