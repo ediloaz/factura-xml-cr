@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { DOCUMENT_TYPES, SCHEMA_VERSION } from "../src/domain";
 import { FACTURA_CRC } from "../src/fixtures/facturas";
@@ -6,30 +5,19 @@ import { DEMO_EXAMPLES } from "../src/fixtures/index";
 import { MAL_FORMADO, PDF_BYTES } from "../src/fixtures/invalidos";
 import { MENSAJE_RECEPTOR_ACEPTACION } from "../src/fixtures/mensajes";
 import { NOTA_CREDITO } from "../src/fixtures/notas";
-import { documentHeading, fileInput, xmlFile } from "./helpers";
+import {
+  documentHeading,
+  expectNoHorizontalScroll,
+  expectNoSeriousViolations,
+  fileInput,
+  xmlFile,
+} from "./helpers";
 
 const VIEWPORT_WIDTHS = [360, 390, 768, 1024, 1440];
 
 // Next.js keeps its own empty route announcer with the alert role, so the viewer's is scoped.
 function viewerAlert(page: Page) {
   return page.getByRole("region", { name: "Visor de XML" }).getByRole("alert");
-}
-
-async function expectNoHorizontalScroll(page: Page) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-}
-
-async function expectNoSeriousViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const serious = violations.filter(
-    (violation) =>
-      violation.impact === "serious" || violation.impact === "critical",
-  );
-  expect(serious.map((violation) => violation.id)).toEqual([]);
 }
 
 test("the demo opens the fictitious invoice in colones with its total", async ({
@@ -91,13 +79,15 @@ test("switching inside one selection leaves nothing of the previous document", a
     },
   ]);
   const list = page.getByRole("navigation", { name: "Archivos abiertos" });
+  // The home content below the viewer explains these terms too: look only inside the viewer.
+  const viewer = page.getByRole("region", { name: "Visor de XML" });
 
   await expect(documentHeading(page)).toHaveText("Nota de crédito electrónica");
-  await expect(page.getByText("Motivo del ajuste")).toBeVisible();
+  await expect(viewer.getByText("Motivo del ajuste")).toBeVisible();
 
   await list.getByRole("button", { name: /factura\.xml/ }).click();
   await expect(documentHeading(page)).toHaveText("Factura electrónica");
-  await expect(page.getByText("Motivo del ajuste")).toHaveCount(0);
+  await expect(viewer.getByText("Motivo del ajuste")).toHaveCount(0);
 
   await list.getByRole("button", { name: /mensaje\.xml/ }).click();
   await expect(documentHeading(page)).toHaveText("Confirmación del receptor");

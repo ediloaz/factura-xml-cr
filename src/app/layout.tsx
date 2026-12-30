@@ -1,15 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SITE_NAME, SITE_URL } from "@/site";
+import {
+  AUTHOR_NAME,
+  AUTHOR_URL,
+  SITE_NAME,
+  SITE_URL,
+  isIndexable,
+} from "@/site";
 import { plexMono, plexSans, plexSansExtended } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
-  description:
-    "Abrí el XML de tu factura electrónica de Costa Rica y leelo claro, sin que salga de tu navegador.",
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
+  // Preview deployments stay out of the index; `next.config.ts` also sends the header.
+  robots: isIndexable() ? { index: true, follow: true } : { index: false },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
@@ -33,6 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
+        <SiteFooter />
       </body>
     </html>
   );

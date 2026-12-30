@@ -38,6 +38,10 @@ const NEVER_PRINTED = [
   "Ver un ejemplo",
   "Visor de facturas y comprobantes electrónicos XML de Costa Rica",
   "Tus documentos se procesan en este dispositivo",
+  "Qué comprobantes abre",
+  "Preguntas frecuentes",
+  "Anexos y Estructuras de Hacienda",
+  "Código en GitHub",
   ".xml",
 ];
 

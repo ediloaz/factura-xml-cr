@@ -1,9 +1,26 @@
 import { ShieldCheck } from "lucide-react";
+import { FAQS } from "@/components/home/faq";
+import { HomeContent } from "@/components/home/home-content";
 import { Viewer } from "@/components/viewer/viewer";
+import { JsonLd } from "@/seo/json-ld";
+import { pageMetadata } from "@/seo/page-metadata";
+import { faqPage, webApplication } from "@/seo/structured-data";
+import { ROUTES } from "@/site";
+
+const DESCRIPTION =
+  "Abrí gratis el XML de tu factura electrónica, nota de crédito o tiquete de Costa Rica (v4.4) y leelo como documento. El archivo no sale de tu navegador.";
+
+export const metadata = pageMetadata({
+  title: "Visor de facturas y comprobantes XML 4.4 | Costa Rica",
+  description: DESCRIPTION,
+  path: ROUTES.home,
+});
 
 export default function Home() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+      <JsonLd data={webApplication(DESCRIPTION)} />
+      <JsonLd data={faqPage(FAQS)} />
       <section aria-labelledby="titulo" className="pt-6 pb-6 sm:pt-10 sm:pb-8">
         <h1
           id="titulo"
@@ -23,6 +40,7 @@ export default function Home() {
         </p>
       </section>
       <Viewer />
+      <HomeContent />
     </div>
   );
 }
